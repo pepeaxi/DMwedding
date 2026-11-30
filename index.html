@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Player</title>
+    <!-- Preconnect to Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Preload the font -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap">
+    <!-- Load the font with font-display: swap -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"></noscript>
+    <style>
+        /* Add font-face with local fallback */
+        @font-face {
+            font-family: 'Dancing Script';
+            font-style: normal;
+            font-weight: 700;
+            font-display: swap;
+            src: local('Dancing Script Bold'), local('DancingScript-Bold'), 
+                 url('https://fonts.gstatic.com/s/dancingscript/v24/If2cXTr6YS-zF4S-kcSWSVi_szLgiuE.woff2') format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+        }
+        
+        /* Critical CSS - Load above the fold content first */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #0a0a1a, #1a1a3a, #0a0a1a);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #0a0a1a, #1a1a3a, #0a0a1a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Starry Night Background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        @keyframes fly {
+            0% {
+                transform: translate(0, 0);
+            }
+            25% {
+                transform: translate(100px, -50px);
+            }
+            50% {
+                transform: translate(-50px, 100px);
+            }
+            75% {
+                transform: translate(-100px, -50px);
+            }
+            100% {
+                transform: translate(0, 0);
+            }
+        }
+
+        @keyframes fly2 {
+            0% {
+                transform: translate(0, 0);
+            }
+            25% {
+                transform: translate(-80px, 60px);
+            }
+            50% {
+                transform: translate(60px, -80px);
+            }
+            75% {
+                transform: translate(-60px, -60px);
+            }
+            100% {
+                transform: translate(0, 0);
+            }
+        }
+
+        @keyframes fly3 {
+            0% {
+                transform: translate(0, 0);
+            }
+            33% {
+                transform: translate(120px, 40px);
+            }
+            66% {
+                transform: translate(-80px, -60px);
+            }
+            100% {
+                transform: translate(0, 0);
+            }
+        }
+
+        /* Create stars with different sizes, positions and flying animations */
+        .star:nth-child(1) { top: 10%; left: 20%; width: 2px; height: 2px; --duration: 2s; animation: twinkle var(--duration) ease-in-out infinite, fly 8s ease-in-out infinite; }
+        .star:nth-child(2) { top: 15%; left: 80%; width: 3px; height: 3px; --duration: 3s; animation: twinkle var(--duration) ease-in-out infinite, fly2 10s ease-in-out infinite; }
+        .star:nth-child(3) { top: 25%; left: 30%; width: 2px; height: 2px; --duration: 2.5s; animation: twinkle var(--duration) ease-in-out infinite, fly3 7s ease-in-out infinite; }
+        .star:nth-child(4) { top: 35%; left: 70%; width: 2px; height: 2px; --duration: 3.5s; animation: twinkle var(--duration) ease-in-out infinite, fly 9s ease-in-out infinite; }
+        .star:nth-child(5) { top: 45%; left: 15%; width: 3px; height: 3px; --duration: 2.8s; animation: twinkle var(--duration) ease-in-out infinite, fly2 11s ease-in-out infinite; }
+        .star:nth-child(6) { top: 55%; left: 85%; width: 2px; height: 2px; --duration: 3.2s; animation: twinkle var(--duration) ease-in-out infinite, fly3 8s ease-in-out infinite; }
+        .star:nth-child(7) { top: 65%; left: 25%; width: 2px; height: 2px; --duration: 2.3s; animation: twinkle var(--duration) ease-in-out infinite, fly 12s ease-in-out infinite; }
+        .star:nth-child(8) { top: 75%; left: 75%; width: 3px; height: 3px; --duration: 3.7s; animation: twinkle var(--duration) ease-in-out infinite, fly2 9s ease-in-out infinite; }
+        .star:nth-child(9) { top: 85%; left: 40%; width: 2px; height: 2px; --duration: 2.6s; animation: twinkle var(--duration) ease-in-out infinite, fly3 10s ease-in-out infinite; }
+        .star:nth-child(10) { top: 95%; left: 60%; width: 2px; height: 2px; --duration: 3.1s; animation: twinkle var(--duration) ease-in-out infinite, fly 7s ease-in-out infinite; }
+        .star:nth-child(11) { top: 5%; left: 50%; width: 2px; height: 2px; --duration: 2.4s; animation: twinkle var(--duration) ease-in-out infinite, fly2 11s ease-in-out infinite; }
+        .star:nth-child(12) { top: 20%; left: 10%; width: 3px; height: 3px; --duration: 3.3s; animation: twinkle var(--duration) ease-in-out infinite, fly3 8s ease-in-out infinite; }
+        .star:nth-child(13) { top: 30%; left: 90%; width: 2px; height: 2px; --duration: 2.7s; animation: twinkle var(--duration) ease-in-out infinite, fly 9s ease-in-out infinite; }
+        .star:nth-child(14) { top: 40%; left: 45%; width: 2px; height: 2px; --duration: 3.4s; animation: twinkle var(--duration) ease-in-out infinite, fly2 12s ease-in-out infinite; }
+        .star:nth-child(15) { top: 50%; left: 5%; width: 3px; height: 3px; --duration: 2.9s; animation: twinkle var(--duration) ease-in-out infinite, fly3 7s ease-in-out infinite; }
+        .star:nth-child(16) { top: 60%; left: 95%; width: 2px; height: 2px; --duration: 3.6s; animation: twinkle var(--duration) ease-in-out infinite, fly 10s ease-in-out infinite; }
+        .star:nth-child(17) { top: 70%; left: 35%; width: 2px; height: 2px; --duration: 2.2s; animation: twinkle var(--duration) ease-in-out infinite, fly2 8s ease-in-out infinite; }
+        .star:nth-child(18) { top: 80%; left: 65%; width: 3px; height: 3px; --duration: 3.8s; animation: twinkle var(--duration) ease-in-out infinite, fly3 11s ease-in-out infinite; }
+        .star:nth-child(19) { top: 90%; left: 20%; width: 2px; height: 2px; --duration: 2.5s; animation: twinkle var(--duration) ease-in-out infinite, fly 9s ease-in-out infinite; }
+        .star:nth-child(20) { top: 12%; left: 55%; width: 2px; height: 2px; --duration: 3.0s; animation: twinkle var(--duration) ease-in-out infinite, fly2 7s ease-in-out infinite; }
+        .star:nth-child(21) { top: 22%; left: 42%; width: 3px; height: 3px; --duration: 2.1s; animation: twinkle var(--duration) ease-in-out infinite, fly3 12s ease-in-out infinite; }
+        .star:nth-child(22) { top: 32%; left: 78%; width: 2px; height: 2px; --duration: 3.2s; animation: twinkle var(--duration) ease-in-out infinite, fly 8s ease-in-out infinite; }
+        .star:nth-child(23) { top: 42%; left: 12%; width: 2px; height: 2px; --duration: 2.8s; animation: twinkle var(--duration) ease-in-out infinite, fly2 10s ease-in-out infinite; }
+        .star:nth-child(24) { top: 52%; left: 88%; width: 3px; height: 3px; --duration: 3.5s; animation: twinkle var(--duration) ease-in-out infinite, fly3 9s ease-in-out infinite; }
+        .star:nth-child(25) { top: 62%; left: 28%; width: 2px; height: 2px; --duration: 2.4s; animation: twinkle var(--duration) ease-in-out infinite, fly 11s ease-in-out infinite; }
+        .star:nth-child(26) { top: 72%; left: 72%; width: 2px; height: 2px; --duration: 3.1s; animation: twinkle var(--duration) ease-in-out infinite, fly2 7s ease-in-out infinite; }
+        .star:nth-child(27) { top: 82%; left: 48%; width: 3px; height: 3px; --duration: 2.7s; animation: twinkle var(--duration) ease-in-out infinite, fly3 10s ease-in-out infinite; }
+        .star:nth-child(28) { top: 92%; left: 18%; width: 2px; height: 2px; --duration: 3.3s; animation: twinkle var(--duration) ease-in-out infinite, fly 8s ease-in-out infinite; }
+        .star:nth-child(29) { top: 8%; left: 33%; width: 2px; height: 2px; --duration: 2.6s; animation: twinkle var(--duration) ease-in-out infinite, fly2 12s ease-in-out infinite; }
+        .star:nth-child(30) { top: 18%; left: 67%; width: 3px; height: 3px; --duration: 3.9s; animation: twinkle var(--duration) ease-in-out infinite, fly3 9s ease-in-out infinite; }
+
+        .stars.hidden {
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        
+        video {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            margin: auto;
+            display: block;
+        }
+        
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(20px);
+            }
+            70% {
+                opacity: 1;
+                transform: scale(1.05) translateY(-5px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        #mapButtonContainer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            background-color: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        
+        #mapButton {
+            touch-action: manipulation;
+            display: inline-block;
+            outline: none;
+            font-family: inherit;
+            font-size: 28px;
+            font-weight: bold;
+            box-sizing: border-box;
+            border: none;
+            border-radius: 0.3em;
+            height: auto;
+            min-height: 2.75em;
+            line-height: 1.2;
+            text-transform: uppercase;
+            padding: 25px 50px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(110, 80, 20, 0.4),
+                inset 0 -2px 5px 1px rgba(139, 66, 8, 1),
+                inset 0 -1px 1px 3px rgba(250, 227, 133, 1);
+            background-image: linear-gradient(
+                160deg,
+                #a54e07,
+                #b47e11,
+                #fef1a2,
+                #bc881b,
+                #a54e07
+            );
+            border: 1px solid #a55d07;
+            color: rgb(120, 50, 5);
+            text-shadow: 0 2px 2px rgba(250, 227, 133, 1);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            background-size: 100% 100%;
+            background-position: center;
+            min-width: 300px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        #mapButton:focus,
+        #mapButton:hover {
+            background-size: 150% 150%;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.19), 0 6px 6px rgba(0, 0, 0, 0.23),
+                inset 0 -2px 5px 1px #b17d10, inset 0 -1px 1px 3px rgba(250, 227, 133, 1);
+            border: 1px solid rgba(165, 93, 7, 0.6);
+            color: rgba(120, 50, 5, 0.9);
+            transform: translateY(-2px);
+        }
+        
+        #mapButton:active {
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(110, 80, 20, 0.4),
+                inset 0 -2px 5px 1px #b17d10, inset 0 -1px 1px 3px rgba(250, 227, 133, 1);
+            transform: translateY(1px);
+        }
+
+        /* Envelope Styles */
+        .envelope-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            perspective: 1000px;
+        }
+
+        .envelope-container:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope {
+            width: 320px;
+            height: 220px;
+            background: linear-gradient(135deg, #f5e6d3, #e8d4b8);
+            position: relative;
+            border-radius: 8px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 
+                        inset 0 0 0 2px rgba(212, 175, 55, 0.3);
+            overflow: hidden;
+            border: 3px solid #d4af37;
+        }
+
+        /* Envelope back flap */
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 110px;
+            background: linear-gradient(135deg, #e8d4a8, #d4af37);
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            transform-origin: top;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .envelope.open::before {
+            transform: rotateX(180deg);
+        }
+
+        /* Envelope bottom flap */
+        .envelope::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 110px;
+            background: linear-gradient(135deg, #c9a227, #b8960f);
+            clip-path: polygon(0 100%, 50% 0, 100% 100%);
+            z-index: 1;
+        }
+
+        /* Letter inside envelope */
+        .envelope-letter {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            width: 280px;
+            height: 180px;
+            background: linear-gradient(135deg, #fff, #f9f4e8);
+            border-radius: 5px;
+            z-index: 1;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+        }
+
+        .envelope.open .envelope-letter {
+            transform: translate(-50%, -60%) scale(1);
+            opacity: 1;
+        }
+
+        .envelope-container.blur {
+            filter: blur(8px);
+            transition: filter 0.5s ease;
+        }
+
+        .envelope-content {
+            font-family: 'Dancing Script', cursive;
+            font-size: 26px;
+            color: #8b4513;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+            pointer-events: none;
+            line-height: 1.4;
+        }
+
+        /* Envelope side flaps */
+        .envelope-side-left, .envelope-side-right {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 50%;
+            z-index: 1;
+        }
+
+        .envelope-side-left {
+            left: 0;
+            background: linear-gradient(90deg, #d4af37, #e8d4a8);
+            clip-path: polygon(0 0, 100% 0, 0 100%);
+        }
+
+        .envelope-side-right {
+            right: 0;
+            background: linear-gradient(90deg, #e8d4a8, #d4af37);
+            clip-path: polygon(100% 0, 100% 100%, 0 0);
+        }
+
+        /* Countdown Styles */
+        #countdown {
+            position: fixed;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.3);
+            font-family: 'Dancing Script', cursive;
+            font-size: 200px;
+            color: #d4af37;
+            text-shadow: 0 0 30px rgba(212, 175, 55, 1),
+                         0 0 60px rgba(212, 175, 55, 0.8),
+                         0 0 90px rgba(212, 175, 55, 0.6),
+                         4px 4px 8px rgba(0, 0, 0, 0.5),
+                         0 0 20px rgba(0, 0, 0, 0.3);
+            z-index: 3500;
+            display: none;
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0 0 30px rgba(212, 175, 55, 0.8));
+        }
+
+        #countdown.show {
+            display: block;
+            opacity: 1;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+        }
+
+        @keyframes countFadeIn {
+            from {
+                opacity: 0;
+                top: 30%;
+                transform: translate(-50%, -50%) scale(0.3);
+            }
+            to {
+                opacity: 1;
+                top: 50%;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        #countdown.animate {
+            animation: countFadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1), pulse 1s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Starry Night Background -->
+    <div class="stars">
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+    </div>
+
+    <!-- Background Music -->
+    <audio id="bgMusic" loop>
+        <source src="invitation_videos/wedding_nasheed.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+    
+    <!-- Play Button Overlay -->
+    <div id="playOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.3); display: flex; justify-content: center; align-items: center; z-index: 3000; transition: opacity 0.5s ease-out, visibility 0.5s ease-out;">
+        <div class="envelope-container" id="envelopeContainer">
+            <div class="envelope" id="envelope">
+                <div class="envelope-side-left"></div>
+                <div class="envelope-side-right"></div>
+                <div class="envelope-letter">
+                    <div class="envelope-content">To'y taklifnomasi</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <video id="videoPlayer" muted style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; z-index: 100;" preload="none" playsinline>
+        <source src="invitation_videos/video.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    
+    <!-- Countdown -->
+    <div id="countdown">5</div>
+    <!-- Thank You Popup -->
+    <div id="thankYouPopup" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.5s ease;">
+        <div style="background: white; padding: 30px 50px; border-radius: 15px; text-align: center; transform: translateY(-20px); transition: transform 0.5s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-width: 80%;">
+            <h2 style="color: #333; margin-bottom: 20px; font-family: 'Dancing Script', cursive; font-size: 2em;">Rahmat!</h2>
+            <p style="color: #555; margin-bottom: 25px; font-size: 1.2em;">Sizni kutyapmiz! ❤️</p>
+            <a href="https://maps.app.goo.gl/F1sRWdQBWUxo3kUt6" target="_blank" style="text-decoration: none;">
+                <button id="rahmatButton" style="padding: 10px 25px; font-size: 16px; background: linear-gradient(45deg, #4CAF50, #45a049); color: white; border: none; border-radius: 25px; cursor: pointer; transition: all 0.3s ease;">
+                    Rahmat
+                </button>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Close Button -->
+    <div id="closeButtonContainer" style="display: none; position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 1000;">
+        <button id="closeButton" style="padding: 12px 30px; font-size: 18px; border: none; border-radius: 25px; background: linear-gradient(45deg, #ff6b6b, #ff8e8e); color: white; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: all 0.3s ease;">
+            Albatta boraman!
+        </button>
+    </div>
+
+    <script>
+        // Get elements
+        const bgMusic = document.getElementById('bgMusic');
+        const playOverlay = document.getElementById('playOverlay');
+        const videoPlayer = document.getElementById('videoPlayer');
+        const envelopeContainer = document.getElementById('envelopeContainer');
+        const envelope = document.getElementById('envelope');
+        const countdown = document.getElementById('countdown');
+        let audioStarted = false;
+        
+        // Function to start the sequence
+        function startSequence() {
+            if (audioStarted) return;
+            audioStarted = true;
+            
+            // Open the envelope
+            envelope.classList.add('open');
+            
+            // Start countdown after envelope opens
+            setTimeout(() => {
+                startCountdown();
+            }, 800);
+        }
+        
+        // Countdown function
+        function startCountdown() {
+            let count = 5;
+            countdown.textContent = count;
+            countdown.classList.add('show');
+            countdown.classList.add('animate');
+            
+            // Add blur effect to envelope
+            envelopeContainer.classList.add('blur');
+            
+            const countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdown.textContent = count;
+                    // Re-trigger animation
+                    countdown.classList.remove('animate');
+                    void countdown.offsetWidth; // Trigger reflow
+                    countdown.classList.add('animate');
+                } else {
+                    clearInterval(countdownInterval);
+                    countdown.classList.remove('show');
+                    countdown.classList.remove('animate');
+                    startAudioAndVideo();
+                }
+            }, 1000);
+        }
+        
+        // Function to start audio and video
+        function startAudioAndVideo() {
+            try {
+                // Remove blur effect
+                envelopeContainer.classList.remove('blur');
+                
+                // Hide stars when video starts
+                document.querySelector('.stars').classList.add('hidden');
+                
+                // Start audio
+                bgMusic.volume = 0.5;
+                const audioPromise = bgMusic.play();
+                
+                // Start video
+                videoPlayer.style.display = 'block';
+                const videoPromise = videoPlayer.play();
+                
+                // Handle both promises
+                Promise.all([audioPromise, videoPromise])
+                    .then(() => {
+                        // Fade out the overlay only when both start successfully
+                        playOverlay.style.opacity = '0';
+                        playOverlay.style.visibility = 'hidden';
+                    })
+                    .catch(error => {
+                        console.log('Playback error:', error);
+                        // If video fails to play, still proceed but show the map button
+                        videoPlayer.onended();
+                        
+                        // Still try to hide the overlay
+                        playOverlay.style.opacity = '0';
+                        playOverlay.style.visibility = 'hidden';
+                    });
+            } catch (error) {
+                console.error('Error starting media:', error);
+                // If there's an error, still proceed but show the map button
+                videoPlayer.onended();
+                
+                playOverlay.style.opacity = '0';
+                playOverlay.style.visibility = 'hidden';
+            }
+        }
+        
+        // Handle envelope click
+        envelopeContainer.addEventListener('click', function(e) {
+            e.stopPropagation();
+            startSequence();
+        });
+        
+        // Handle overlay click (for any clicks outside the envelope)
+        playOverlay.addEventListener('click', function(e) {
+            if (e.target === playOverlay) {
+                startSequence();
+            }
+        });
+        
+        // Show the play button overlay initially
+        document.addEventListener('DOMContentLoaded', () => {
+            playOverlay.style.opacity = '1';
+            playOverlay.style.visibility = 'visible';
+        });
+        
+        // Close Button Click Handler
+        document.getElementById('closeButton').addEventListener('click', function() {
+            // Mute the background music
+            if (bgMusic) {
+                bgMusic.muted = true;
+            }
+            
+            // Show the thank you popup
+            const popup = document.getElementById('thankYouPopup');
+            popup.style.display = 'flex';
+            // Trigger the animation
+            setTimeout(() => {
+                popup.style.opacity = '1';
+                popup.querySelector('div').style.transform = 'translateY(0)';
+            }, 10);
+        });
+        
+        // Set the video source only when needed
+        function loadVideo() {
+            if (!videoPlayer.src) {
+                videoPlayer.src = 'invitation_videos/video.mp4';
+            }
+        }
+        
+        // Load video when envelope is clicked
+        envelopeContainer.addEventListener('click', loadVideo);
+        
+        // When video ends, show close button after 2 seconds
+        videoPlayer.onended = function() {
+            setTimeout(() => {
+                const closeButtonContainer = document.getElementById('closeButtonContainer');
+                closeButtonContainer.style.display = 'block';
+                // Add fade-in animation
+                closeButtonContainer.style.animation = 'fadeIn 0.5s ease-in';
+            }, 2000); // 2 second delay before showing button
+        };
+        
+        // Handle video errors
+        videoPlayer.onerror = function() {
+            console.error('Error loading video');
+            // If video fails to load, show the close button immediately
+            document.getElementById('closeButtonContainer').style.display = 'block';
+        };
+        
+        // Add fadeIn animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
